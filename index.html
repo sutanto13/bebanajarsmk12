@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rekap Beban Mengajar Guru</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --c10: #2563eb;
+      --c11: #0d9488;
+      --c12: #6366f1;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, select, input {
+      font: inherit;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1e40af; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* Alerts, setup panel & loading */
+    .alert {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .setup-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .setup-panel h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    .setup-panel p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 0.9fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .setup-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .setup-divider {
+      margin: 14px 0 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .setup-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .setup-note code {
+      background: #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .loading {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .kpi.ok .kpi-val { color: var(--ok); }
+    .kpi.warn .kpi-val { color: var(--warn); }
+    .kpi.primary .kpi-val { color: var(--primary); }
+
+    /* Charts Row */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .grade-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 88px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+    .grade-row:last-child { margin-bottom: 0; }
+    .track {
+      height: 10px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .fill.c10 { background: var(--c10); }
+    .fill.c11 { background: var(--c11); }
+    .fill.c12 { background: var(--c12); }
+    .num-right { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .dist-bars {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+      height: 104px;
+      padding-top: 10px;
+    }
+    .dist-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 4px 2px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .dist-col:hover { background: #f8fafc; }
+    .dist-col.active {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+    }
+    .dist-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .dist-bar-wrap {
+      width: 100%;
+      height: 58px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .dist-bar {
+      width: 68%;
+      min-height: 4px;
+      border-radius: 5px 5px 2px 2px;
+      background: #94a3b8;
+      transition: height .2s;
+    }
+    .dist-bar.zero { background: #dc2626; }
+    .dist-bar.low { background: #d97706; }
+    .dist-bar.ok { background: #059669; }
+    .dist-label {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Filter Bar */
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr repeat(4, minmax(120px, 1fr)) auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .field:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: var(--primary);
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    thead th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--text); }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .12s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td {
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    .teacher-name { font-weight: 600; color: var(--text); }
+    .task-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .chip.pokok { background: #eff6ff; color: #1e40af; border-color: #dbeafe; }
+    .chip.tambahan { background: #f5f3ff; color: #5b21b6; border-color: #ede9fe; }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.low { background: var(--warn-bg); color: var(--warn); }
+    .badge.zero { background: var(--danger-bg); color: var(--danger); }
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 14px !important;
+      cursor: default !important;
+    }
+    .jp-zero { color: #cbd5e1; }
+    .jp-total { font-weight: 700; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, .2);
+      padding: 18px 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); }
+    .stat-box .val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .section-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12.5px;
+    }
+    .muted-txt { color: var(--muted); font-size: 12.5px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters .search-box { grid-column: 1 / -1; }
+      .setup-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi { padding: 11px 12px; }
+      .kpi-val { font-size: 20px; }
+      .detail-grid { grid-template-columns: repeat(2, 1fr); }
+      .dist-bars { gap: 4px; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff; font-size: 11px; }
+      .actions, .filters, .panel-hint, .backdrop, .setup-panel { display: none !important; }
+      .panel, .kpi, .table-wrap { box-shadow: none; break-inside: avoid; }
+      .wrap { padding: 0; max-width: none; }
+      table { min-width: 0; }
+      tbody tr { cursor: default; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Rekap Beban Mengajar Guru</h1>
+        <p class="subtitle" id="subtitle">Siap terhubung ke Google Sheets (tanpa Apps Script)</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnConfig" type="button">⚙ Sumber Data</button>
+        <button class="btn" id="btnRefresh" type="button">↻ Muat Ulang</button>
+        <button class="btn" id="btnExport" type="button">⬇ Ekspor CSV</button>
+        <button class="btn btn-primary" id="btnPrint" type="button">Cetak / PDF</button>
+      </div>
+    </header>
+
+    <div class="alert" id="errorBox" role="alert"></div>
+
+    <!-- Panel konfigurasi sumber data (muncul jika SPREADSHEET_ID belum diisi atau tombol diklik) -->
+    <section class="setup-panel" id="setupPanel">
+      <h2>Hubungkan Google Sheets atau Uji File CSV Lokal</h2>
+      <p>Pastikan akses berbagi spreadsheet disetel ke <strong>Anyone with the link → Viewer</strong>. Anda dapat menempelkan URL penuh Google Sheets atau ID spreadsheet-nya saja.</p>
+      <form class="setup-grid" id="setupForm">
+        <div class="setup-field">
+          <label for="cfgId">URL atau ID Google Sheets</label>
+          <input class="field" id="cfgId" type="text" placeholder="https://docs.google.com/spreadsheets/d/1ABC.../edit atau 1ABC..." />
+        </div>
+        <div class="setup-field">
+          <label for="cfgSheet">Nama Tab Sheet</label>
+          <input class="field" id="cfgSheet" type="text" placeholder="Rekap Beban Mengajar Guru" />
+        </div>
+        <div class="setup-field">
+          <label for="cfgMode">Metode Ambil Data</label>
+          <select class="field" id="cfgMode">
+            <option value="gviz">gviz/tq (Resmi Google)</option>
+            <option value="opensheet">OpenSheet (JSON)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Simpan &amp; Muat</button>
+      </form>
+      <div class="setup-divider">
+        <span>Atau uji tampilan langsung dari file CSV di komputer Anda:</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+          <button class="btn" type="button" id="btnPickCsv">📂 Pilih File CSV Lokal</button>
+          <button class="btn" type="button" id="btnClearSaved" style="display:none;">Hapus Konfigurasi Tersimpan</button>
+        </div>
+      </div>
+      <div class="setup-note">
+        Untuk deploy permanen (mis. GitHub Pages, Netlify, atau Cloudflare Pages), buka file <code>index.html</code> ini dengan editor teks lalu ubah nilai <code>SPREADSHEET_ID</code> dan <code>SHEET_NAME</code> di bagian <code>CONFIG</code> paling atas pada tag <code>&lt;script&gt;</code>. Anda juga bisa langsung memakai parameter URL seperti <code>?id=ID_SHEET&amp;sheet=NAMA_TAB</code>.
+      </div>
+    </section>
+
+    <div class="loading" id="loadingBox">
+      <div class="spinner"></div>
+      <div>Mengambil data rekap beban mengajar…</div>
+    </div>
+
+    <main id="contentArea" style="display:none;">
+      <section class="kpi-grid" id="kpiGrid"></section>
+
+      <section class="charts-grid">
+        <div class="panel">
+          <h2 class="panel-title">
+            Komposisi JP per Tingkat
+            <span class="panel-hint" id="gradeTotalHint"></span>
+          </h2>
+          <div id="gradeBars"></div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title">
+            Distribusi Total JP Mengajar
+            <span class="panel-hint">Klik batang untuk filter</span>
+          </h2>
+          <div class="dist-bars" id="distBars"></div>
+        </div>
+      </section>
+
+      <section class="filters">
+        <input class="field search-box" id="q" type="search" placeholder="Cari nama guru, mata pelajaran, atau tugas…" />
+        <select class="field" id="fStatus" aria-label="Filter status">
+          <option value="">Semua Status</option>
+          <option value="ok">Memenuhi Standar</option>
+          <option value="low">Di bawah Standar</option>
+          <option value="zero">0 JP Mengajar</option>
+        </select>
+        <select class="field" id="fKelas" aria-label="Filter tingkat kelas">
+          <option value="">Semua Tingkat</option>
+          <option value="10">Mengajar Kelas 10</option>
+          <option value="11">Mengajar Kelas 11</option>
+          <option value="12">Mengajar Kelas 12</option>
+        </select>
+        <select class="field" id="fTugas" aria-label="Filter tugas">
+          <option value="">Semua Tugas</option>
+          <option value="has">Punya Tugas Pokok/Tambahan</option>
+          <option value="none">Tanpa Tugas</option>
+          <option value="low_no_task">Di bawah Standar (Tanpa Tugas)</option>
+        </select>
+        <select class="field" id="fSort" aria-label="Urutkan">
+          <option value="jp_desc">Total JP Tertinggi</option>
+          <option value="jp_asc">Total JP Terendah</option>
+          <option value="ekuiv_desc">Ekuivalensi Tertinggi</option>
+          <option value="nama_asc">Nama A–Z</option>
+          <option value="nama_desc">Nama Z–A</option>
+          <option value="k10_desc">JP Kelas 10 Tertinggi</option>
+          <option value="k11_desc">JP Kelas 11 Tertinggi</option>
+          <option value="k12_desc">JP Kelas 12 Tertinggi</option>
+          <option value="no_asc">No Urut Sheet</option>
+        </select>
+        <button class="btn" id="btnReset" type="button">Reset</button>
+      </section>
+
+      <div class="meta-bar">
+        <span id="resultInfo"></span>
+        <span>Klik baris guru untuk melihat rincian mapel &amp; tugas</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num sortable" data-sort="no_asc" style="width:48px;">No</th>
+              <th class="sortable" data-sort="nama_asc">Nama Guru &amp; Tugas</th>
+              <th class="num sortable" data-sort="k10_desc">Kls 10</th>
+              <th class="num sortable" data-sort="k11_desc">Kls 11</th>
+              <th class="num sortable" data-sort="k12_desc">Kls 12</th>
+              <th class="num sortable" data-sort="jp_desc">Total JP</th>
+              <th class="num sortable" data-sort="ekuiv_desc">Ekuiv.</th>
+              <th>Status Beban</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Detail Guru -->
+  <div class="backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle"></h2>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <button class="close-btn" id="modalClose" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =================================================================
+     * KONFIGURASI SUMBER DATA (EDIT BAGIAN INI SEBELUM HOSTING)
+     * =================================================================
+     * 1. Atur Google Sheets -> Share -> Anyone with the link (Viewer).
+     * 2. Isi SPREADSHEET_ID (bagian di antara /d/ dan /edit pada URL).
+     * 3. Sesuaikan SHEET_NAME dengan nama tab sheet rekap.
+     * 4. SOURCE_MODE: 'gviz' (resmi Google CSV) atau 'opensheet' (JSON).
+     */
+    const CONFIG = {
+      SPREADSHEET_ID: 'GANTI_DENGAN_ID_SPREADSHEET',
+      SHEET_NAME: 'Rekap Beban Mengajar Guru',
+      SOURCE_MODE: 'gviz',           // 'gviz' | 'opensheet'
+      AUTO_FALLBACK_OPENSHEET: true, // Coba opensheet jika gviz gagal
+      STANDARD_JP: 24,
+      CACHE_TTL_MS: 5 * 60 * 1000    // Cache browser 5 menit
+    };
+
+    (function () {
+      const STORAGE_CFG_KEY = 'rekap_jp_cfg_v1';
+      const STORAGE_DATA_PREFIX = 'rekap_jp_cache_v1_';
+      const PLACEHOLDER_ID = 'GANTI_DENGAN_ID_SPREADSHEET';
+
+      const state = {
+        meta: null,
+        summary: null,
+        rows: [],
+        filtered: [],
+        activeBin: null,
+        isLocalCsv: false
+      };
+
+      const el = function (id) { return document.getElementById(id); };
+
+      function esc(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtNum(n, dec) {
+        const num = Number(n || 0);
+        return dec ? num.toFixed(dec).replace('.', ',') : num.toLocaleString('id-ID');
+      }
+
+      function extractSpreadsheetId(input) {
+        const s = String(input || '').trim();
+        if (!s) return '';
+        const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+        return m ? m[1] : s;
+      }
+
+      function readStoredConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CFG_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveStoredConfig(cfg) {
+        try {
+          localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
+        } catch (e) {
+          // Abaikan jika penyimpanan diblokir
+        }
+      }
+
+      function getActiveConfig() {
+        const params = new URLSearchParams(window.location.search);
+        const saved = readStoredConfig() || {};
+        const urlId = extractSpreadsheetId(params.get('id'));
+        const urlSheet = (params.get('sheet') || '').trim();
+        const urlMode = (params.get('mode') || '').trim().toLowerCase();
+
+        const baseId = CONFIG.SPREADSHEET_ID !== PLACEHOLDER_ID ? extractSpreadsheetId(CONFIG.SPREADSHEET_ID) : '';
+        const savedId = extractSpreadsheetId(saved.id);
+
+        return {
+          id: urlId || savedId || baseId || '',
+          sheet: urlSheet || saved.sheet || CONFIG.SHEET_NAME,
+          mode: (urlMode === 'gviz' || urlMode === 'opensheet')
+            ? urlMode
+            : ((saved.mode === 'gviz' || saved.mode === 'opensheet') ? saved.mode : CONFIG.SOURCE_MODE)
+        };
+      }
+
+      function syncSetupInputs(cfg) {
+        el('cfgId').value = cfg.id;
+        el('cfgSheet').value = cfg.sheet;
+        el('cfgMode').value = cfg.mode;
+        el('btnClearSaved').style.display = readStoredConfig() ? 'inline-block' : 'none';
+      }
+
+      function normalizeHeader(val) {
+        return String(val || '').replace(/^\uFEFF/, '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function findCol(headers, names, fallbackIdx) {
+        for (let i = 0; i < names.length; i++) {
+          const idx = headers.indexOf(names[i]);
+          if (idx !== -1) return idx;
+        }
+        return fallbackIdx;
+      }
+
+      function cleanText(val) {
+        if (val === null || val === undefined) return '';
+        return String(val).replace(/\s+/g, ' ').trim();
+      }
+
+      function toNum(val) {
+        if (typeof val === 'number' && !isNaN(val)) return val;
+        const cleaned = String(val || '').replace(',', '.').replace(/[^\d.-]/g, '');
+        const num = Number(cleaned);
+        return isNaN(num) ? 0 : num;
+      }
+
+      /**
+       * Membersihkan koma ganda/gantung pada daftar mapel sambil menjaga
+       * nama mapel yang mengandung koma internal (PJOK).
+       */
+      function parseMapelList(val) {
+        let s = cleanText(val);
+        if (!s || s === '-') return [];
+
+        const TOKEN = '__KOMA_PJOK__';
+        s = s.replace(/Jasmani\s*,\s*Olahraga/gi, 'Jasmani' + TOKEN + 'Olahraga');
+        s = s.replace(/,(\s*,)+/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
+
+        const parts = s.split(',')
+          .map(function (item) {
+            return item.replace(new RegExp(TOKEN, 'g'), ', ').replace(/\s+/g, ' ').trim();
+          })
+          .filter(function (item) {
+            return item && item !== '-';
+          });
+
+        const seen = {};
+        const result = [];
+        for (let i = 0; i < parts.length; i++) {
+          const key = parts[i].toLowerCase();
+          if (!seen[key]) {
+            seen[key] = true;
+            result.push(parts[i]);
+          }
+        }
+        return result;
+      }
+
+      /**
+       * Parser CSV RFC-4180 tanpa pustaka eksternal.
+       */
+      function parseCSV(text) {
+        const input = String(text || '').replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < input.length; i++) {
+          const ch = input[i];
+          const next = input[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cell);
+              cell = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+            } else {
+              cell += ch;
+            }
+          }
+        }
+        if (cell !== '' || row.length > 0) {
+          row.push(cell);
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function rowsFromMatrix(matrix) {
+        if (!matrix || matrix.length < 2) {
+          throw new Error('Data CSV kosong atau baris header tidak ditemukan.');
+        }
+
+        let headerRowIdx = -1;
+        for (let r = 0; r < Math.min(matrix.length, 10); r++) {
+          const normalized = matrix[r].map(normalizeHeader);
+          if (normalized.indexOf('nama guru') !== -1) {
+            headerRowIdx = r;
+            break;
+          }
+        }
+        if (headerRowIdx === -1) {
+          throw new Error('Baris header dengan kolom "Nama Guru" tidak ditemukan. Pastikan nama tab sheet sudah benar.');
+        }
+
+        const headers = matrix[headerRowIdx].map(normalizeHeader);
+        const col = {
+          no: findCol(headers, ['no'], 0),
+          nama: findCol(headers, ['nama guru'], 1),
+          jp10: findCol(headers, ['jp kelas 10'], 2),
+          jp11: findCol(headers, ['jp kelas 11'], 3),
+          jp12: findCol(headers, ['jp kelas 12'], 4),
+          totalMengajar: findCol(headers, ['total jp mengajar'], 5),
+          tugasPokok: findCol(headers, ['tugas pokok'], 6),
+          tugasTambahan: findCol(headers, ['tugas tambahan'], 7),
+          jpTambahan: findCol(headers, ['total jp tambahan'], 8),
+          ekuivalensi: findCol(headers, ['total ekuivalensi jp'], 9),
+          status: findCol(headers, ['status beban'], 10),
+          mapel10: findCol(headers, ['mapel kelas 10'], 11),
+          mapel11: findCol(headers, ['mapel kelas 11'], 12),
+          mapel12: findCol(headers, ['mapel kelas 12'], 13)
+        };
+
+        const out = [];
+        for (let i = headerRowIdx + 1; i < matrix.length; i++) {
+          const r = matrix[i];
+          const nama = cleanText(r[col.nama]);
+          if (!nama) continue; // Lewati baris kosong
+
+          const jp10 = toNum(r[col.jp10]);
+          const jp11 = toNum(r[col.jp11]);
+          const jp12 = toNum(r[col.jp12]);
+          const totalRaw = r[col.totalMengajar];
+          const totalMengajar = (totalRaw === '' || totalRaw === null || totalRaw === undefined)
+            ? (jp10 + jp11 + jp12)
+            : toNum(totalRaw);
+
+          const jpTambahanRaw = r[col.jpTambahan];
+          const jpTambahan = (jpTambahanRaw === '' || jpTambahanRaw === null || jpTambahanRaw === undefined)
+            ? 0
+            : toNum(jpTambahanRaw);
+
+          const ekuivRaw = r[col.ekuivalensi];
+          const ekuivalensi = (ekuivRaw === '' || ekuivRaw === null || ekuivRaw === undefined)
+            ? (totalMengajar + jpTambahan)
+            : toNum(ekuivRaw);
+
+          const statusRaw = cleanText(r[col.status]);
+          const status = statusRaw || (ekuivalensi >= CONFIG.STANDARD_JP ? 'Memenuhi Standar' : 'Di bawah ' + CONFIG.STANDARD_JP + ' JP');
+
+          out.push({
+            no: toNum(r[col.no]) || (out.length + 1),
+            nama: nama,
+            jp10: jp10,
+            jp11: jp11,
+            jp12: jp12,
+            totalMengajar: totalMengajar,
+            tugasPokok: cleanText(r[col.tugasPokok]),
+            tugasTambahan: cleanText(r[col.tugasTambahan]),
+            jpTambahan: jpTambahan,
+            ekuivalensi: ekuivalensi,
+            status: status,
+            mapel10: parseMapelList(r[col.mapel10]),
+            mapel11: parseMapelList(r[col.mapel11]),
+            mapel12: parseMapelList(r[col.mapel12])
+          });
+        }
+
+        if (!out.length) {
+          throw new Error('Tidak ada baris data guru yang valid pada sheet tersebut.');
+        }
+        return out;
+      }
+
+      function rowsFromObjects(list) {
+        if (!Array.isArray(list) || !list.length) {
+          throw new Error('Respons OpenSheet kosong atau tab sheet tidak ditemukan.');
+        }
+        const keys = Object.keys(list[0]);
+        const matrix = [keys];
+        list.forEach(function (obj) {
+          matrix.push(keys.map(function (k) { return obj[k]; }));
+        });
+        return rowsFromMatrix(matrix);
+      }
+
+      function buildSummary(rows) {
+        const bins = [
+          { key: '0', label: '0 JP', count: 0 },
+          { key: '1-11', label: '1–11 JP', count: 0 },
+          { key: '12-17', label: '12–17 JP', count: 0 },
+          { key: '18-23', label: '18–23 JP', count: 0 },
+          { key: '24-29', label: '24–29 JP', count: 0 },
+          { key: '30+', label: '≥30 JP', count: 0 }
+        ];
+
+        let jp10 = 0, jp11 = 0, jp12 = 0;
+        let totalMengajar = 0, totalTambahan = 0, totalEkuivalensi = 0;
+        let memenuhi = 0, diBawah = 0, diBawahDenganTugas = 0, diBawahTanpaTugas = 0, punyaTugas = 0;
+        const totals = [];
+
+        for (let i = 0; i < rows.length; i++) {
+          const g = rows[i];
+          jp10 += g.jp10;
+          jp11 += g.jp11;
+          jp12 += g.jp12;
+          totalMengajar += g.totalMengajar;
+          totalTambahan += g.jpTambahan;
+          totalEkuivalensi += g.ekuivalensi;
+          totals.push(g.totalMengajar);
+
+          const hasTask = Boolean(g.tugasPokok || g.tugasTambahan);
+          if (hasTask) punyaTugas++;
+
+          if (g.ekuivalensi >= CONFIG.STANDARD_JP) {
+            memenuhi++;
+          } else {
+            diBawah++;
+            if (hasTask) diBawahDenganTugas++;
+            else diBawahTanpaTugas++;
+          }
+
+          const v = g.totalMengajar;
+          if (v === 0) bins[0].count++;
+          else if (v <= 11) bins[1].count++;
+          else if (v <= 17) bins[2].count++;
+          else if (v <= 23) bins[3].count++;
+          else if (v <= 29) bins[4].count++;
+          else bins[5].count++;
+        }
+
+        totals.sort(function (a, b) { return a - b; });
+        const n = totals.length;
+        const avg = n ? (totalMengajar / n) : 0;
+        const median = n
+          ? (n % 2 === 1 ? totals[(n - 1) / 2] : (totals[n / 2 - 1] + totals[n / 2]) / 2)
+          : 0;
+
+        return {
+          totalGuru: n,
+          memenuhi: memenuhi,
+          diBawah: diBawah,
+          diBawahDenganTugas: diBawahDenganTugas,
+          diBawahTanpaTugas: diBawahTanpaTugas,
+          punyaTugas: punyaTugas,
+          jp10: jp10,
+          jp11: jp11,
+          jp12: jp12,
+          totalMengajar: totalMengajar,
+          totalTambahan: totalTambahan,
+          totalEkuivalensi: totalEkuivalensi,
+          avgJP: Math.round(avg * 100) / 100,
+          medianJP: median,
+          minJP: n ? totals[0] : 0,
+          maxJP: n ? totals[n - 1] : 0,
+          bins: bins
+        };
+      }
+
+      function formatNow() {
+        const d = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' +
+          pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      async function fetchViaGviz(id, sheet) {
+        const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(id) +
+          '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(sheet);
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status + ' dari endpoint gviz/tq Google Sheets.');
+        }
+        const text = await res.text();
+        if (/^\s*<!doctype html/i.test(text) || /accounts\.google\.com/i.test(text.slice(0, 400))) {
+          throw new Error('Spreadsheet tidak dapat diakses publik. Pastikan akses disetel ke "Anyone with the link → Viewer".');
+        }
+        return rowsFromMatrix(parseCSV(text));
+      }
+
+      async function fetchViaOpenSheet(id, sheet) {
+        const url = 'https://opensheet.elk.sh/' + encodeURIComponent(id) + '/' + encodeURIComponent(sheet);
+        const res = await fetch(url, { cache: 'no-store' });
+        const json = await res.json();
+        if (!res.ok || (json && json.error)) {
+          throw new Error((json && json.error) ? json.error : ('HTTP ' + res.status + ' dari OpenSheet.'));
+        }
+        return rowsFromObjects(json);
+      }
+
+      function cacheKey(cfg) {
+        return STORAGE_DATA_PREFIX + cfg.id + '_' + cfg.sheet + '_' + cfg.mode;
+      }
+
+      function readCache(cfg) {
+        try {
+          const raw = localStorage.getItem(cacheKey(cfg));
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (!obj || (Date.now() - obj.ts) > CONFIG.CACHE_TTL_MS) return null;
+          return obj.payload;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeCache(cfg, payload) {
+        try {
+          localStorage.setItem(cacheKey(cfg), JSON.stringify({ ts: Date.now(), payload: payload }));
+        } catch (e) {
+          // Abaikan jika melebihi kuota localStorage
+        }
+      }
+
+      function applyPayload(payload) {
+        state.meta = payload.meta;
+        state.summary = payload.summary;
+        state.rows = payload.rows || [];
+        state.activeBin = null;
+
+        el('setupPanel').style.display = 'none';
+        el('loadingBox').style.display = 'none';
+        el('contentArea').style.display = 'block';
+        renderHeader();
+        renderSummary();
+        applyFilters();
+      }
+
+      async function loadData(forceRefresh) {
+        const cfg = getActiveConfig();
+        syncSetupInputs(cfg);
+        el('errorBox').style.display = 'none';
+
+        if (!cfg.id) {
+          el('loadingBox').style.display = 'none';
+          el('contentArea').style.display = 'none';
+          el('setupPanel').style.display = 'block';
+          el('subtitle').textContent = 'Belum terhubung ke Google Sheets — silakan isi ID atau pilih CSV lokal';
+          return;
+        }
+
+        if (!forceRefresh) {
+          const cached = readCache(cfg);
+          if (cached) {
+            state.isLocalCsv = false;
+            applyPayload(cached);
+            return;
+          }
+        }
+
+        el('btnRefresh').disabled = true;
+        if (!state.rows.length) {
+          el('loadingBox').style.display = 'block';
+          el('contentArea').style.display = 'none';
+        } else {
+          el('btnRefresh').textContent = '↻ Memuat…';
+        }
+
+        try {
+          let rows;
+          let sourceLabel;
+
+          if (cfg.mode === 'opensheet') {
+            rows = await fetchViaOpenSheet(cfg.id, cfg.sheet);
+            sourceLabel = 'OpenSheet';
+          } else {
+            try {
+              rows = await fetchViaGviz(cfg.id, cfg.sheet);
+              sourceLabel = 'gviz/tq';
+            } catch (gvizErr) {
+              if (!CONFIG.AUTO_FALLBACK_OPENSHEET) throw gvizErr;
+              try {
+                rows = await fetchViaOpenSheet(cfg.id, cfg.sheet);
+                sourceLabel = 'OpenSheet (fallback)';
+              } catch (osErr) {
+                throw gvizErr;
+              }
+            }
+          }
+
+          const payload = {
+            meta: {
+              sheetName: cfg.sheet,
+              sourceLabel: sourceLabel,
+              standardJP: CONFIG.STANDARD_JP,
+              updatedAt: formatNow()
+            },
+            summary: buildSummary(rows),
+            rows: rows
+          };
+
+          state.isLocalCsv = false;
+          writeCache(cfg, payload);
+          applyPayload(payload);
+        } catch (err) {
+          el('loadingBox').style.display = 'none';
+          showError((err && err.message ? err.message : String(err)) +
+            ' — Cek kembali ID spreadsheet, nama tab sheet, serta izin "Anyone with the link → Viewer".');
+          el('setupPanel').style.display = 'block';
+        } finally {
+          el('btnRefresh').disabled = false;
+          el('btnRefresh').textContent = '↻ Muat Ulang';
+        }
+      }
+
+      function loadLocalCsvFile(file) {
+        if (!file) return;
+        el('errorBox').style.display = 'none';
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const rows = rowsFromMatrix(parseCSV(evt.target.result));
+            state.isLocalCsv = true;
+            applyPayload({
+              meta: {
+                sheetName: file.name,
+                sourceLabel: 'CSV Lokal',
+                standardJP: CONFIG.STANDARD_JP,
+                updatedAt: formatNow()
+              },
+              summary: buildSummary(rows),
+              rows: rows
+            });
+          } catch (err) {
+            showError('Gagal membaca file CSV: ' + (err && err.message ? err.message : String(err)));
+          }
+        };
+        reader.onerror = function () {
+          showError('Tidak dapat membaca file CSV dari perangkat.');
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function showError(msg) {
+        const box = el('errorBox');
+        box.textContent = 'Terjadi kesalahan: ' + msg;
+        box.style.display = 'block';
+      }
+
+      function renderHeader() {
+        const m = state.meta;
+        el('subtitle').textContent =
+          'Sumber: ' + m.sheetName + ' (' + m.sourceLabel + ') • Standar ≥ ' + m.standardJP +
+          ' JP • Diperbarui ' + m.updatedAt;
+      }
+
+      function renderSummary() {
+        const s = state.summary;
+        const std = state.meta.standardJP;
+        const pctOk = s.totalGuru ? Math.round((s.memenuhi / s.totalGuru) * 100) : 0;
+
+        el('kpiGrid').innerHTML =
+          '<div class="kpi">' +
+            '<div class="kpi-label">Total Guru</div>' +
+            '<div class="kpi-val">' + fmtNum(s.totalGuru) + '</div>' +
+            '<div class="kpi-sub">' + fmtNum(s.punyaTugas) + ' guru punya tugas</div>' +
+          '</div>' +
+          '<div class="kpi ok">' +
+            '<div class="kpi-label">Memenuhi Standar (≥' + std + ' JP)</div>' +
+            '<div class="kpi-val">' + fmtNum(s.memenuhi) + '</div>' +
+            '<div class="kpi-sub">' + pctOk + '% dari total guru</div>' +
+          '</div>' +
+          '<div class="kpi warn">' +
+            '<div class="kpi-label">Di bawah ' + std + ' JP</div>' +
+            '<div class="kpi-val">' + fmtNum(s.diBawah) + '</div>' +
+            '<div class="kpi-sub">' + fmtNum(s.diBawahDenganTugas) + ' bertugas • ' + fmtNum(s.diBawahTanpaTugas) + ' tanpa tugas</div>' +
+          '</div>' +
+          '<div class="kpi primary">' +
+            '<div class="kpi-label">Total Beban Mengajar</div>' +
+            '<div class="kpi-val">' + fmtNum(s.totalMengajar) + ' JP</div>' +
+            '<div class="kpi-sub">Rata-rata ' + fmtNum(s.avgJP, 1) + ' • Median ' + fmtNum(s.medianJP) + ' JP</div>' +
+          '</div>';
+
+        const totalJP = s.totalMengajar || 1;
+        el('gradeTotalHint').textContent = 'Total ' + fmtNum(s.totalMengajar) + ' JP';
+        const gradeData = [
+          { label: 'Kelas 10', val: s.jp10, cls: 'c10' },
+          { label: 'Kelas 11', val: s.jp11, cls: 'c11' },
+          { label: 'Kelas 12', val: s.jp12, cls: 'c12' }
+        ];
+        el('gradeBars').innerHTML = gradeData.map(function (g) {
+          const pct = Math.round((g.val / totalJP) * 100);
+          return '<div class="grade-row">' +
+            '<span>' + esc(g.label) + '</span>' +
+            '<div class="track"><div class="fill ' + g.cls + '" style="width:' + pct + '%"></div></div>' +
+            '<span class="num-right"><strong>' + fmtNum(g.val) + '</strong> (' + pct + '%)</span>' +
+          '</div>';
+        }).join('');
+
+        renderDistBars();
+      }
+
+      function renderDistBars() {
+        const bins = state.summary.bins;
+        const maxCount = Math.max.apply(null, bins.map(function (b) { return b.count; }).concat([1]));
+        el('distBars').innerHTML = bins.map(function (b) {
+          const h = b.count ? Math.max(8, Math.round((b.count / maxCount) * 56)) : 4;
+          const colorCls = b.key === '0' ? 'zero' : (b.key === '24-29' || b.key === '30+' ? 'ok' : 'low');
+          const activeCls = state.activeBin === b.key ? ' active' : '';
+          return '<button type="button" class="dist-col' + activeCls + '" data-bin="' + esc(b.key) + '" title="Filter ' + esc(b.label) + '">' +
+            '<span class="dist-count">' + b.count + '</span>' +
+            '<span class="dist-bar-wrap"><span class="dist-bar ' + colorCls + '" style="height:' + h + 'px"></span></span>' +
+            '<span class="dist-label">' + esc(b.label) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      function inBin(v, key) {
+        if (!key) return true;
+        if (key === '0') return v === 0;
+        if (key === '1-11') return v >= 1 && v <= 11;
+        if (key === '12-17') return v >= 12 && v <= 17;
+        if (key === '18-23') return v >= 18 && v <= 23;
+        if (key === '24-29') return v >= 24 && v <= 29;
+        if (key === '30+') return v >= 30;
+        return true;
+      }
+
+      function applyFilters() {
+        const q = el('q').value.trim().toLowerCase();
+        const st = el('fStatus').value;
+        const kls = el('fKelas').value;
+        const tugas = el('fTugas').value;
+        const sortBy = el('fSort').value;
+        const std = state.meta.standardJP;
+
+        const out = state.rows.filter(function (g) {
+          if (!inBin(g.totalMengajar, state.activeBin)) return false;
+
+          if (st === 'ok' && g.ekuivalensi < std) return false;
+          if (st === 'low' && g.ekuivalensi >= std) return false;
+          if (st === 'zero' && g.totalMengajar !== 0) return false;
+
+          if (kls === '10' && g.jp10 <= 0) return false;
+          if (kls === '11' && g.jp11 <= 0) return false;
+          if (kls === '12' && g.jp12 <= 0) return false;
+
+          const hasTask = Boolean(g.tugasPokok || g.tugasTambahan);
+          if (tugas === 'has' && !hasTask) return false;
+          if (tugas === 'none' && hasTask) return false;
+          if (tugas === 'low_no_task' && (g.ekuivalensi >= std || hasTask)) return false;
+
+          if (q) {
+            const hay = [
+              g.nama,
+              g.tugasPokok,
+              g.tugasTambahan,
+              g.status,
+              g.mapel10.join(' '),
+              g.mapel11.join(' '),
+              g.mapel12.join(' ')
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        out.sort(function (a, b) {
+          switch (sortBy) {
+            case 'jp_asc': return (a.totalMengajar - b.totalMengajar) || a.nama.localeCompare(b.nama, 'id');
+            case 'ekuiv_desc': return (b.ekuivalensi - a.ekuivalensi) || a.nama.localeCompare(b.nama, 'id');
+            case 'nama_asc': return a.nama.localeCompare(b.nama, 'id');
+            case 'nama_desc': return b.nama.localeCompare(a.nama, 'id');
+            case 'k10_desc': return (b.jp10 - a.jp10) || a.nama.localeCompare(b.nama, 'id');
+            case 'k11_desc': return (b.jp11 - a.jp11) || a.nama.localeCompare(b.nama, 'id');
+            case 'k12_desc': return (b.jp12 - a.jp12) || a.nama.localeCompare(b.nama, 'id');
+            case 'no_asc': return a.no - b.no;
+            case 'jp_desc':
+            default:
+              return (b.totalMengajar - a.totalMengajar) || a.nama.localeCompare(b.nama, 'id');
+          }
+        });
+
+        state.filtered = out;
+        renderTable();
+      }
+
+      function renderTable() {
+        const rows = state.filtered;
+        const std = state.meta.standardJP;
+        const sumJP = rows.reduce(function (acc, g) { return acc + g.totalMengajar; }, 0);
+        const binNote = state.activeBin ? ' • Distribusi: ' + state.activeBin + ' JP' : '';
+
+        el('resultInfo').innerHTML =
+          'Menampilkan <strong>' + rows.length + '</strong> dari ' + state.rows.length +
+          ' guru (<strong>' + fmtNum(sumJP) + ' JP</strong>)' + esc(binNote);
+
+        if (!rows.length) {
+          el('tbody').innerHTML =
+            '<tr><td colspan="8" class="empty-row">Tidak ada data guru yang cocok dengan filter.</td></tr>';
+          return;
+        }
+
+        el('tbody').innerHTML = rows.map(function (g, idx) {
+          const badgeCls = g.totalMengajar === 0 && g.ekuivalensi < std
+            ? 'zero'
+            : (g.ekuivalensi >= std ? 'ok' : 'low');
+
+          let tasks = '';
+          if (g.tugasPokok) tasks += '<span class="chip pokok">' + esc(g.tugasPokok) + '</span>';
+          if (g.tugasTambahan) tasks += '<span class="chip tambahan">' + esc(g.tugasTambahan) + '</span>';
+
+          const j = function (v) { return v ? fmtNum(v) : '<span class="jp-zero">0</span>'; };
+
+          return '<tr data-idx="' + idx + '">' +
+            '<td class="num">' + esc(g.no) + '</td>' +
+            '<td><div class="teacher-name">' + esc(g.nama) + '</div>' +
+              (tasks ? '<div class="task-line">' + tasks + '</div>' : '') +
+            '</td>' +
+            '<td class="num">' + j(g.jp10) + '</td>' +
+            '<td class="num">' + j(g.jp11) + '</td>' +
+            '<td class="num">' + j(g.jp12) + '</td>' +
+            '<td class="num jp-total">' + fmtNum(g.totalMengajar) + '</td>' +
+            '<td class="num">' + fmtNum(g.ekuivalensi) + '</td>' +
+            '<td><span class="badge ' + badgeCls + '">' + esc(g.status) + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function openModal(g) {
+        const std = state.meta.standardJP;
+        const badgeCls = g.totalMengajar === 0 && g.ekuivalensi < std
+          ? 'zero'
+          : (g.ekuivalensi >= std ? 'ok' : 'low');
+
+        el('modalTitle').textContent = g.nama;
+        el('modalSub').innerHTML =
+          'No. ' + esc(g.no) + ' • <span class="badge ' + badgeCls + '">' + esc(g.status) + '</span>';
+
+        const mapelBlock = function (title, list) {
+          if (!list || !list.length) {
+            return '<div class="section-lbl">' + esc(title) + '</div><div class="muted-txt">Tidak ada mapel</div>';
+          }
+          return '<div class="section-lbl">' + esc(title) + '</div>' +
+            '<div class="pill-list">' +
+            list.map(function (m) { return '<span class="pill">' + esc(m) + '</span>'; }).join('') +
+            '</div>';
+        };
+
+        const tugasHTML = (!g.tugasPokok && !g.tugasTambahan)
+          ? '<div class="muted-txt">Tidak ada tugas pokok atau tambahan tercatat.</div>'
+          : '<div class="pill-list">' +
+              (g.tugasPokok ? '<span class="chip pokok">Pokok: ' + esc(g.tugasPokok) + '</span>' : '') +
+              (g.tugasTambahan ? '<span class="chip tambahan">Tambahan: ' + esc(g.tugasTambahan) + '</span>' : '') +
+              (g.jpTambahan ? '<span class="pill">JP Tambahan: +' + fmtNum(g.jpTambahan) + ' JP</span>' : '') +
+            '</div>';
+
+        el('modalBody').innerHTML =
+          '<div class="detail-grid">' +
+            '<div class="stat-box"><div class="lbl">Kelas 10</div><div class="val">' + fmtNum(g.jp10) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Kelas 11</div><div class="val">' + fmtNum(g.jp11) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Kelas 12</div><div class="val">' + fmtNum(g.jp12) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Ekuivalensi</div><div class="val">' + fmtNum(g.ekuivalensi) + '</div></div>' +
+          '</div>' +
+          '<div class="section-lbl">Tugas Pokok &amp; Tambahan</div>' +
+          tugasHTML +
+          mapelBlock('Mapel Kelas 10 (' + g.jp10 + ' JP)', g.mapel10) +
+          mapelBlock('Mapel Kelas 11 (' + g.jp11 + ' JP)', g.mapel11) +
+          mapelBlock('Mapel Kelas 12 (' + g.jp12 + ' JP)', g.mapel12);
+
+        el('modalBackdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        el('modalBackdrop').classList.remove('open');
+      }
+
+      function exportCSV() {
+        const rows = state.filtered;
+        if (!rows.length) return;
+        const headers = [
+          'No', 'Nama Guru', 'JP Kelas 10', 'JP Kelas 11', 'JP Kelas 12',
+          'Total JP Mengajar', 'Tugas Pokok', 'Tugas Tambahan',
+          'Total JP Tambahan', 'Total Ekuivalensi JP', 'Status Beban',
+          'Mapel Kelas 10', 'Mapel Kelas 11', 'Mapel Kelas 12'
+        ];
+        const csvCell = function (v) {
+          const s = String(v === null || v === undefined ? '' : v);
+          return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const lines = [headers.map(csvCell).join(',')];
+        rows.forEach(function (g) {
+          lines.push([
+            g.no, g.nama, g.jp10, g.jp11, g.jp12, g.totalMengajar,
+            g.tugasPokok, g.tugasTambahan, g.jpTambahan, g.ekuivalensi, g.status,
+            g.mapel10.join('; '), g.mapel11.join('; '), g.mapel12.join('; ')
+          ].map(csvCell).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Rekap_Beban_Mengajar_Filter.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Event listeners
+      el('btnConfig').addEventListener('click', function () {
+        const p = el('setupPanel');
+        syncSetupInputs(getActiveConfig());
+        p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+      });
+
+      el('setupForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = extractSpreadsheetId(el('cfgId').value);
+        const sheet = el('cfgSheet').value.trim() || CONFIG.SHEET_NAME;
+        const mode = el('cfgMode').value;
+        if (!id) {
+          showError('Silakan masukkan URL atau ID Google Sheets yang valid.');
+          return;
+        }
+        saveStoredConfig({ id: id, sheet: sheet, mode: mode });
+        loadData(true);
+      });
+
+      el('btnClearSaved').addEventListener('click', function () {
+        try { localStorage.removeItem(STORAGE_CFG_KEY); } catch (e) {}
+        state.rows = [];
+        loadData(false);
+      });
+
+      el('btnPickCsv').addEventListener('click', function () {
+        el('csvFileInput').click();
+      });
+
+      el('csvFileInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) loadLocalCsvFile(file);
+        e.target.value = '';
+      });
+
+      el('btnRefresh').addEventListener('click', function () {
+        if (state.isLocalCsv) {
+          el('setupPanel').style.display = 'block';
+          return;
+        }
+        loadData(true);
+      });
+      el('btnPrint').addEventListener('click', function () { window.print(); });
+      el('btnExport').addEventListener('click', exportCSV);
+
+      el('q').addEventListener('input', applyFilters);
+      el('fStatus').addEventListener('change', applyFilters);
+      el('fKelas').addEventListener('change', applyFilters);
+      el('fTugas').addEventListener('change', applyFilters);
+      el('fSort').addEventListener('change', applyFilters);
+
+      el('btnReset').addEventListener('click', function () {
+        el('q').value = '';
+        el('fStatus').value = '';
+        el('fKelas').value = '';
+        el('fTugas').value = '';
+        el('fSort').value = 'jp_desc';
+        state.activeBin = null;
+        renderDistBars();
+        applyFilters();
+      });
+
+      el('distBars').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-bin]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-bin');
+        state.activeBin = (state.activeBin === key) ? null : key;
+        renderDistBars();
+        applyFilters();
+      });
+
+      document.querySelector('thead').addEventListener('click', function (e) {
+        const th = e.target.closest('th.sortable');
+        if (!th) return;
+        const key = th.getAttribute('data-sort');
+        if (key === 'jp_desc' && el('fSort').value === 'jp_desc') el('fSort').value = 'jp_asc';
+        else if (key === 'nama_asc' && el('fSort').value === 'nama_asc') el('fSort').value = 'nama_desc';
+        else el('fSort').value = key;
+        applyFilters();
+      });
+
+      el('tbody').addEventListener('click', function (e) {
+        const tr = e.target.closest('tr[data-idx]');
+        if (!tr) return;
+        const g = state.filtered[Number(tr.getAttribute('data-idx'))];
+        if (g) openModal(g);
+      });
+
+      el('modalClose').addEventListener('click', closeModal);
+      el('modalBackdrop').addEventListener('click', function (e) {
+        if (e.target === el('modalBackdrop')) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // Muat pertama kali
+      loadData(false);
+    })();
+  </script>
+</body>
+</html>
